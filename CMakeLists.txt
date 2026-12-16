@@ -47,20 +47,20 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(inja)
 
 add_executable(ninereadme
-  src/main.cpp
-  src/core/detector.cpp
-  src/core/generator.cpp
-  src/core/files.cpp
-  src/cli/commands.cpp
-  src/terminal/theme.cpp
-  src/terminal/flow.cpp
+  fuentes/main.cpp
+  fuentes/nucleo/detector.cpp
+  fuentes/nucleo/generador.cpp
+  fuentes/nucleo/archivos.cpp
+  fuentes/consola/comandos.cpp
+  fuentes/terminal/tema.cpp
+  fuentes/terminal/flujo.cpp
 )
 
 target_compile_features(ninereadme PRIVATE cxx_std_23)
 target_compile_definitions(ninereadme PRIVATE NINEREADME_VERSION="${PROJECT_VERSION}")
 target_link_libraries(ninereadme PRIVATE ftxui::screen ftxui::dom ftxui::component)
 target_link_libraries(ninereadme PRIVATE CLI11::CLI11 nlohmann_json::nlohmann_json pantor::inja)
-target_include_directories(ninereadme PRIVATE include)
+target_include_directories(ninereadme PRIVATE incluir)
 
 if(MSVC)
   target_compile_options(ninereadme PRIVATE /W4 /permissive- /utf-8)
@@ -72,19 +72,19 @@ install(TARGETS ninereadme RUNTIME DESTINATION bin)
 
 include(CTest)
 if(BUILD_TESTING)
-  add_executable(ninereadme_tests
-    tests/core_tests.cpp
-    src/core/detector.cpp
-    src/core/generator.cpp
-    src/core/files.cpp
+  add_executable(pruebas_ninereadme
+    pruebas/pruebas_nucleo.cpp
+    fuentes/nucleo/detector.cpp
+    fuentes/nucleo/generador.cpp
+    fuentes/nucleo/archivos.cpp
   )
-  target_compile_features(ninereadme_tests PRIVATE cxx_std_23)
-  target_include_directories(ninereadme_tests PRIVATE include)
-  target_link_libraries(ninereadme_tests PRIVATE nlohmann_json::nlohmann_json pantor::inja)
+  target_compile_features(pruebas_ninereadme PRIVATE cxx_std_23)
+  target_include_directories(pruebas_ninereadme PRIVATE incluir)
+  target_link_libraries(pruebas_ninereadme PRIVATE nlohmann_json::nlohmann_json pantor::inja)
   if(MSVC)
-    target_compile_options(ninereadme_tests PRIVATE /W4 /permissive- /utf-8)
+    target_compile_options(pruebas_ninereadme PRIVATE /W4 /permissive- /utf-8)
   else()
-    target_compile_options(ninereadme_tests PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(pruebas_ninereadme PRIVATE -Wall -Wextra -Wpedantic)
   endif()
-  add_test(NAME ninereadme-core COMMAND ninereadme_tests)
+  add_test(NAME pruebas-nucleo COMMAND pruebas_ninereadme)
 endif()

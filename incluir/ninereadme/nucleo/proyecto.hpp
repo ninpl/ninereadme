@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace ninereadme::core {
+namespace ninereadme::nucleo {
 
 struct ProjectInfo {
   std::filesystem::path root;
@@ -27,7 +27,6 @@ struct ProjectInfo {
 struct ReadmeOptions {
   ProjectInfo project;
   std::string template_id = "nineplus";
-  std::string language = "en";
   std::string logo_url;
   std::vector<std::string> badges;
   std::vector<std::string> screenshots;
@@ -59,4 +58,4 @@ bool WriteReadmeSafely(const std::filesystem::path& root,
 std::string MakeUnifiedDiff(const std::string& before,
                             const std::string& after);
 
-}  // namespace ninereadme::core
+}  // namespace ninereadme::nucleo

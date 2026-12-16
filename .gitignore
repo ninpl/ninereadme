@@ -1,5 +1,6 @@
 /build/
-/out/
+/construccion/
+/salida/
 *.user
 *.suo
 README.md.bak

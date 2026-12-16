@@ -1,4 +1,4 @@
-#include "ninereadme/core/project.hpp"
+#include "ninereadme/nucleo/proyecto.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -10,7 +10,7 @@
 #include <sstream>
 #include <stdexcept>
 
-namespace ninereadme::core {
+namespace ninereadme::nucleo {
 namespace {
 
 using Json = nlohmann::json;
@@ -95,14 +95,14 @@ std::string GitRemote(const std::filesystem::path& root) {
 std::string ReadTextFile(const std::filesystem::path& path, std::size_t maximum_bytes) {
   std::error_code ec;
   if (!std::filesystem::is_regular_file(path, ec)) {
-    throw std::runtime_error("Not a regular file: " + path.filename().string());
+    throw std::runtime_error("No es un archivo normal: " + path.filename().string());
   }
   const auto size = std::filesystem::file_size(path, ec);
   if (ec || size > maximum_bytes) {
-    throw std::runtime_error("File is too large to inspect: " + path.filename().string());
+    throw std::runtime_error("El archivo es demasiado grande para inspeccionarlo: " + path.filename().string());
   }
   std::ifstream input(path, std::ios::binary);
-  if (!input) throw std::runtime_error("Unable to read file: " + path.filename().string());
+  if (!input) throw std::runtime_error("No se pudo leer el archivo: " + path.filename().string());
   return {std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
 }
 
@@ -110,7 +110,7 @@ ProjectInfo InspectProject(const std::filesystem::path& root) {
   std::error_code ec;
   const auto canonical = std::filesystem::weakly_canonical(root, ec);
   if (ec || !std::filesystem::is_directory(canonical, ec)) {
-    throw std::runtime_error("Project path is not a readable directory.");
+    throw std::runtime_error("La ruta del proyecto no es una carpeta legible.");
   }
 
   ProjectInfo info;
@@ -154,7 +154,7 @@ ProjectInfo InspectProject(const std::filesystem::path& root) {
         }
       }
     } catch (const std::exception&) {
-      // Invalid manifests are ignored; inspection never executes project code.
+      // Se ignoran los manifiestos inválidos; la inspección nunca ejecuta código del proyecto.
     }
   }
   if (std::filesystem::exists(canonical / "pyproject.toml", ec) ||
@@ -172,8 +172,8 @@ ProjectInfo InspectProject(const std::filesystem::path& root) {
   }
   if (std::filesystem::exists(canonical / "go.mod", ec)) {
     AddUnique(info.languages, "Go");
-    AddUnique(info.build_systems, "Go modules");
-    AddUnique(info.package_managers, "Go modules");
+    AddUnique(info.build_systems, "Módulos de Go");
+    AddUnique(info.package_managers, "Módulos de Go");
     const auto go_mod = ReadSmall(canonical / "go.mod");
     std::istringstream lines(go_mod);
     std::string first;
@@ -187,7 +187,7 @@ ProjectInfo InspectProject(const std::filesystem::path& root) {
     AddUnique(info.languages, "Java");
     AddUnique(info.build_systems, std::filesystem::exists(canonical / "pom.xml", ec) ? "Maven" : "Gradle");
   }
-  const std::set<std::string> ignored_dirs = {".git", ".svn", ".hg", "build", "out", "target", "node_modules", "vendor", "dist", ".venv", "venv", "packages", "bin", "obj"};
+  const std::set<std::string> ignored_dirs = {".git", ".svn", ".hg", "build", "construccion", "out", "salida", "target", "node_modules", "vendor", "dist", ".venv", "venv", "packages", "bin", "obj"};
   const std::set<std::string> source_exts = {".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hxx", ".cs", ".py", ".java", ".js", ".jsx", ".ts", ".tsx", ".go", ".ps1", ".psm1", ".sh", ".bash"};
   std::filesystem::recursive_directory_iterator iterator(canonical, std::filesystem::directory_options::skip_permission_denied, ec), end;
   for (; iterator != end; iterator.increment(ec)) {
@@ -222,19 +222,19 @@ ProjectInfo InspectProject(const std::filesystem::path& root) {
       if (extension == ".cs") AddUnique(info.languages, "C#");
     }
     const bool root_file = entry.path().parent_path() == canonical;
-    if (root_file && (filename == "LICENSE" || filename.starts_with("LICENSE."))) {
+    if (root_file && (filename == "LICENCIA" || filename == "LICENSE" || filename.starts_with("LICENSE."))) {
       if (info.license.empty()) {
         const auto license = ReadSmall(entry.path());
-        if (license.find("MIT License") != std::string::npos) info.license = "MIT";
-        else if (license.find("Apache License") != std::string::npos) info.license = "Apache-2.0";
-        else if (license.find("GNU GENERAL PUBLIC LICENSE") != std::string::npos) info.license = "GPL";
-        else info.license = "See " + filename;
+        if (license.find("MIT License") != std::string::npos || license.find("Licencia MIT") != std::string::npos) info.license = "MIT";
+        else if (license.find("Apache License") != std::string::npos || license.find("Licencia Apache") != std::string::npos) info.license = "Apache-2.0";
+        else if (license.find("GNU GENERAL PUBLIC LICENSE") != std::string::npos || license.find("LICENCIA PÚBLICA GENERAL DE GNU") != std::string::npos) info.license = "GPL";
+        else info.license = "Consulta " + filename;
       }
     }
-    if (root_file && (filename == "README.md" || filename == "README.MD")) info.has_readme = true;
-    if (root_file && filename == "SECURITY.md") info.has_security_policy = true;
+    if (root_file && (filename == "README.md" || filename == "README.MD" || filename == "LEEME.md" || filename == "LEEME.MD")) info.has_readme = true;
+    if (root_file && (filename == "SEGURIDAD.md" || filename == "SECURITY.md")) info.has_security_policy = true;
   }
   return info;
 }
 
-}  // namespace ninereadme::core
+}  // namespace ninereadme::nucleo

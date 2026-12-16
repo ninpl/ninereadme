@@ -1,4 +1,4 @@
-#include "ninereadme/core/project.hpp"
+#include "ninereadme/nucleo/proyecto.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -8,7 +8,7 @@
 #include <system_error>
 #include <vector>
 
-namespace ninereadme::core {
+namespace ninereadme::nucleo {
 namespace {
 
 std::vector<std::string> Lines(const std::string& value) {
@@ -30,24 +30,24 @@ bool WriteReadmeSafely(const std::filesystem::path& root,
   std::error_code ec;
   const auto canonical_root = fs::canonical(root, ec);
   if (ec || !fs::is_directory(canonical_root, ec)) {
-    error = "The project directory is not available.";
+    error = "La carpeta del proyecto no está disponible.";
     return false;
   }
 
   const auto target = canonical_root / "README.md";
   const auto status = fs::symlink_status(target, ec);
   if (!ec && fs::is_symlink(status)) {
-    error = "README.md is a symbolic link; refusing to replace it.";
+    error = "README.md es un enlace simbólico; se cancela el reemplazo.";
     return false;
   }
   ec.clear();
   const bool exists = fs::exists(status);
   if (exists && !overwrite) {
-    error = "README.md already exists and overwrite was not confirmed.";
+    error = "README.md ya existe y no se confirmó su reemplazo.";
     return false;
   }
   if (exists && !fs::is_regular_file(status)) {
-    error = "README.md is not a regular file.";
+    error = "README.md no es un archivo normal.";
     return false;
   }
 
@@ -57,14 +57,14 @@ bool WriteReadmeSafely(const std::filesystem::path& root,
   {
     std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
     if (!output) {
-      error = "Unable to create a temporary README file.";
+      error = "No se pudo crear un archivo temporal para el README.";
       return false;
     }
     output.write(content.data(), static_cast<std::streamsize>(content.size()));
     output.flush();
     if (!output) {
       fs::remove(temporary, ec);
-      error = "Unable to write the generated README.";
+      error = "No se pudo escribir el README generado.";
       return false;
     }
   }
@@ -73,13 +73,13 @@ bool WriteReadmeSafely(const std::filesystem::path& root,
     const auto backup_path = canonical_root / "README.md.bak";
     if (fs::exists(backup_path, ec)) {
       fs::remove(temporary, ec);
-      error = "README.md.bak already exists; refusing to overwrite the backup.";
+      error = "README.md.bak ya existe; se cancela el reemplazo de la copia.";
       return false;
     }
     fs::copy_file(target, backup_path, fs::copy_options::none, ec);
     if (ec) {
       fs::remove(temporary, ec);
-      error = "Unable to create README.md.bak.";
+      error = "No se pudo crear README.md.bak.";
       return false;
     }
   }
@@ -88,7 +88,7 @@ bool WriteReadmeSafely(const std::filesystem::path& root,
     fs::rename(target, displaced, ec);
     if (ec) {
       fs::remove(temporary, ec);
-      error = "Unable to preserve the existing README before replacement.";
+      error = "No se pudo conservar el README existente antes de reemplazarlo.";
       return false;
     }
   }
@@ -99,7 +99,7 @@ bool WriteReadmeSafely(const std::filesystem::path& root,
       fs::rename(displaced, target, restore_error);
     }
     fs::remove(temporary, ec);
-    error = "Unable to install the generated README.";
+    error = "No se pudo guardar el README generado.";
     return false;
   }
   if (exists) fs::remove(displaced, ec);
@@ -111,7 +111,7 @@ std::string MakeUnifiedDiff(const std::string& before, const std::string& after)
   const auto right = Lines(after);
   const auto n = left.size();
   const auto m = right.size();
-  if (n * m > 2'000'000) return "Diff preview is limited to 2,000,000 line comparisons.\n";
+  if (n * m > 2'000'000) return "La vista de diferencias está limitada a 2.000.000 de comparaciones de líneas.\n";
 
   std::vector<std::vector<unsigned int>> lcs(n + 1, std::vector<unsigned int>(m + 1));
   for (std::size_t i = n; i-- > 0;) {
@@ -122,7 +122,7 @@ std::string MakeUnifiedDiff(const std::string& before, const std::string& after)
   }
 
   std::ostringstream diff;
-  diff << "--- README.md\n+++ generated README.md\n";
+  diff << "--- README.md\n+++ README.md generado\n";
   std::size_t i = 0;
   std::size_t j = 0;
   while (i < n || j < m) {
@@ -138,4 +138,4 @@ std::string MakeUnifiedDiff(const std::string& before, const std::string& after)
   return diff.str();
 }
 
-}  // namespace ninereadme::core
+}  // namespace ninereadme::nucleo

@@ -1,0 +1,47 @@
+name: Integración continua
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar-y-probar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            nombre: Linux x64
+          - os: ubuntu-24.04-arm
+            nombre: Linux ARM64
+          - os: windows-2025
+            nombre: Windows x64
+            arquitectura: x64
+          - os: windows-11-arm
+            nombre: Windows ARM64
+            arquitectura: arm64
+          - os: macos-15-intel
+            nombre: macOS x64
+          - os: macos-15
+            nombre: macOS ARM64
+    name: ${{ matrix.nombre }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar herramientas de compilación en Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
+      - name: Preparar MSVC en Windows
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.arquitectura }}
+      - name: Configurar
+        run: cmake -S . -B construccion -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Compilar
+        run: cmake --build construccion --parallel 2
+      - name: Ejecutar pruebas
+        run: ctest --test-dir construccion --output-on-failure

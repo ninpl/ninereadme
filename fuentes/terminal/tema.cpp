@@ -1,4 +1,4 @@
-#include "ninereadme/terminal/theme.hpp"
+#include "ninereadme/terminal/tema.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -22,7 +22,7 @@ std::filesystem::path ConfigFile() {
   char* app_data = nullptr;
   std::size_t length = 0;
   if (_dupenv_s(&app_data, &length, "APPDATA") == 0 && app_data != nullptr) {
-    fs::path result = fs::path(app_data) / "NineReadme" / "config.json";
+    fs::path result = fs::path(app_data) / "NineReadme" / "configuracion.json";
     std::free(app_data);
     return result;
   }
@@ -30,12 +30,12 @@ std::filesystem::path ConfigFile() {
   return {};
 #elif defined(__APPLE__)
   const char* home = std::getenv("HOME");
-  return home == nullptr ? fs::path{} : fs::path(home) / "Library" / "Application Support" / "NineReadme" / "config.json";
+  return home == nullptr ? fs::path{} : fs::path(home) / "Library" / "Application Support" / "NineReadme" / "configuracion.json";
 #else
   const char* xdg = std::getenv("XDG_CONFIG_HOME");
-  if (xdg != nullptr && xdg[0] != '\0') return fs::path(xdg) / "ninereadme" / "config.json";
+  if (xdg != nullptr && xdg[0] != '\0') return fs::path(xdg) / "ninereadme" / "configuracion.json";
   const char* home = std::getenv("HOME");
-  return home == nullptr ? fs::path{} : fs::path(home) / ".config" / "ninereadme" / "config.json";
+  return home == nullptr ? fs::path{} : fs::path(home) / ".config" / "ninereadme" / "configuracion.json";
 #endif
 }
 
@@ -49,7 +49,7 @@ std::string ConfiguredName() {
   try {
     std::ifstream input(file);
     const auto json = nlohmann::json::parse(input);
-    return json.value("theme", std::string("catppuccin-mocha"));
+    return json.value("tema", std::string("catppuccin-mocha"));
   } catch (...) {
     return "catppuccin-mocha";
   }
@@ -84,7 +84,7 @@ Theme ThemeByName(std::string_view name) {
     theme = {.text = Hex(0xC0CAF5), .secondary = Hex(0xA9B1D6), .muted = Hex(0x565F89),
              .accent = Hex(0xBB9AF7), .success = Hex(0x9ECE6A), .warning = Hex(0xE0AF68),
              .error = Hex(0xF7768E), .information = Hex(0x7AA2F7)};
-  } else if (selected == "none") {
+  } else if (selected == "sin-color") {
     theme = {.text = ftxui::Color::Default, .secondary = ftxui::Color::Default,
              .muted = ftxui::Color::Default, .accent = ftxui::Color::Default,
              .success = ftxui::Color::Default, .warning = ftxui::Color::Default,
@@ -118,47 +118,47 @@ bool SaveThemeName(std::string_view name, std::string& error) {
   const auto theme = std::string(name);
   if (theme != "catppuccin-mocha" && theme != "catppuccin-latte" &&
       theme != "catppuccin-macchiato" && theme != "catppuccin-frappe" &&
-      theme != "nord" && theme != "dracula" && theme != "tokyo-night" && theme != "none") {
-    error = "Unknown theme.";
+      theme != "nord" && theme != "dracula" && theme != "tokyo-night" && theme != "sin-color") {
+    error = "El tema indicado no existe.";
     return false;
   }
   const auto file = ConfigFile();
   if (file.empty()) {
-    error = "No user configuration directory is available.";
+    error = "No se encontró la carpeta de configuración del usuario.";
     return false;
   }
   std::error_code ec;
   std::filesystem::create_directories(file.parent_path(), ec);
   if (ec) {
-    error = "Unable to create the user configuration directory.";
+    error = "No se pudo crear la carpeta de configuración del usuario.";
     return false;
   }
   const auto temporary = file.string() + ".tmp";
   {
     std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
     if (!output) {
-      error = "Unable to write the user configuration file.";
+      error = "No se pudo escribir el archivo de configuración.";
       return false;
     }
-    output << nlohmann::json{{"theme", theme}}.dump(2) << '\n';
+    output << nlohmann::json{{"tema", theme}}.dump(2) << '\n';
     output.flush();
     if (!output) {
-      error = "Unable to finish writing the user configuration file.";
+      error = "No se pudo terminar de escribir el archivo de configuración.";
       return false;
     }
   }
   const auto previous = file.string() + ".previous";
   const bool existed = std::filesystem::exists(file, ec);
-  if (ec) { error = "Unable to inspect the user configuration file."; return false; }
+  if (ec) { error = "No se pudo consultar el archivo de configuración."; return false; }
   if (existed) {
     std::filesystem::rename(file, previous, ec);
-    if (ec) { std::filesystem::remove(temporary); error = "Unable to preserve the existing user configuration."; return false; }
+    if (ec) { std::filesystem::remove(temporary); error = "No se pudo conservar la configuración anterior."; return false; }
   }
   std::filesystem::rename(temporary, file, ec);
   if (ec) {
     if (existed) { std::error_code restore_error; std::filesystem::rename(previous, file, restore_error); }
     std::filesystem::remove(temporary);
-    error = "Unable to replace the user configuration file.";
+    error = "No se pudo reemplazar el archivo de configuración.";
     return false;
   }
   if (existed) std::filesystem::remove(previous, ec);

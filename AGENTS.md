@@ -1,8 +1,8 @@
-# Contributor notes
+# Instrucciones para contribuir
 
-- Keep the application in standard C++23 and preserve Windows, Linux, and macOS support.
-- Keep project inspection read-only: never execute project scripts, package hooks, or build tools.
-- All README writes must go through `WriteReadmeSafely`; refuse unconfirmed replacement and never follow a README symlink.
-- Keep third-party source out of the repository. CMake FetchContent downloads pinned dependency versions into `build/`.
-- Add focused core coverage for new detection, rendering, and filesystem behavior.
-- Build with `cmake --preset windows-ninja`, `cmake --build --preset windows-ninja`, and `ctest --preset windows-ninja` on Windows with MSVC and Ninja.
+- Mantén la aplicación en C++23 y conserva la compatibilidad con Windows, Linux y macOS.
+- La inspección del proyecto debe ser de solo lectura: no ejecutes scripts, procesos de instalación ni herramientas de compilación del repositorio inspeccionado.
+- Todas las escrituras del README deben pasar por `WriteReadmeSafely`; exige confirmación para reemplazarlo y nunca sigas un enlace simbólico.
+- No añadas el código fuente de dependencias externas al repositorio. CMake descarga versiones fijadas dentro de `construccion/`.
+- Añade pruebas centradas en la detección, la generación y las operaciones con archivos.
+- En Windows, compila y ejecuta las pruebas con `cmake --preset ventanas-ninja`, `cmake --build --preset ventanas-ninja` y `ctest --preset ventanas-ninja`, usando MSVC y Ninja.
